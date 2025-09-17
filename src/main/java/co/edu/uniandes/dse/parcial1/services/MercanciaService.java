@@ -2,6 +2,7 @@ package co.edu.uniandes.dse.parcial1.services;
 
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,8 +31,7 @@ public class MercanciaService {
     public MercanciaEntity createMercancia(MercanciaEntity mercancia) throws IllegalOperationException {
         log.info("Inicia proceso de creación del item de mercancia");
         Integer codigoUsado = mercancia.getCodigoBarras();
-        
-        Duration d = Duration.between(LocalDate.now(), mercancia.getFechaRecepcion());
+        Duration d = Duration.between(LocalDateTime.now(), mercancia.getFechaRecepcion());
         if (d.isNegative()){
             throw new IllegalOperationException("La fecha de recepcion del item no puede ser antes de la fecha actual");
         }

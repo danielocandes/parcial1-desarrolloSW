@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -66,7 +67,7 @@ public class MercanciaServiceTest {
     @Test
     void testCrearMercancia() throws IllegalOperationException {
         MercanciaEntity nuevaMercancia = factory.manufacturePojo(MercanciaEntity.class);
-        nuevaMercancia.setFechaRecepcion(LocalDate.now());
+        nuevaMercancia.setFechaRecepcion(LocalDateTime.MAX);
         MercanciaEntity resultado = mercanciaService.createMercancia(nuevaMercancia);
         assertNotNull(resultado);
 
@@ -80,8 +81,8 @@ public class MercanciaServiceTest {
     @Test
     void testCrearMercanciaConFechaInvalida() {
         MercanciaEntity nuevaMercancia = factory.manufacturePojo(MercanciaEntity.class);
-    
-        nuevaMercancia.setFechaRecepcion(LocalDate.MIN);
+        nuevaMercancia.setFechaRecepcion(LocalDateTime.of(-999999999, 1, 1, 1, 1));
+        LocalDateTime fecha = nuevaMercancia.getFechaRecepcion();
         assertThrows(IllegalOperationException.class, () -> {
             mercanciaService.createMercancia(nuevaMercancia);
         });

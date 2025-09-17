@@ -1,6 +1,7 @@
 package co.edu.uniandes.dse.parcial1.entities;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import javax.validation.constraints.NotNull;
 
@@ -15,7 +16,7 @@ public class MercanciaEntity extends BaseEntity{
    @NotNull
    private String nombre;
    private Integer codigoBarras;
-   private LocalDate fechaRecepcion;
+   private LocalDateTime fechaRecepcion;
    private Integer cantidadDisponible;
 
    @PodamExclude
