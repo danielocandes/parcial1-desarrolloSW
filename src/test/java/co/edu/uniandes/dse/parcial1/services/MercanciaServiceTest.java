@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,10 +13,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.cglib.core.Local;
 import org.springframework.context.annotation.Import;
 
 import co.edu.uniandes.dse.parcial1.entities.MercanciaEntity;
 import co.edu.uniandes.dse.parcial1.entities.UbicacionBodegaEntity;
+import co.edu.uniandes.dse.parcial1.exceptions.EntityNotFoundException;
 import co.edu.uniandes.dse.parcial1.exceptions.IllegalOperationException;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
@@ -61,15 +64,27 @@ public class MercanciaServiceTest {
     }
 
     @Test
-    void testCrearMercancia() {
-        MercanciaEntity nuevoMercancia = factory.manufacturePojo(MercanciaEntity.class);
-        MercanciaEntity resultado = mercanciaService.createMercancia(nuevoMercancia);
+    void testCrearMercancia() throws IllegalOperationException {
+        MercanciaEntity nuevaMercancia = factory.manufacturePojo(MercanciaEntity.class);
+        nuevaMercancia.setFechaRecepcion(LocalDate.now());
+        MercanciaEntity resultado = mercanciaService.createMercancia(nuevaMercancia);
         assertNotNull(resultado);
 
         MercanciaEntity mercancia = entityManager.find(MercanciaEntity.class, resultado.getId());
         assertEquals(resultado.getId(), mercancia.getId());
-        assertEquals(resultado.getTipo(), mercancia.getTipo());
+        assertEquals(resultado.getCodigoBarras(), mercancia.getCodigoBarras());
         assertEquals(resultado.getNombre(), mercancia.getNombre());
+        assertEquals(resultado.getFechaRecepcion(), mercancia.getFechaRecepcion());
+    }
+
+    @Test
+    void testCrearMercanciaConFechaInvalida() {
+        MercanciaEntity nuevaMercancia = factory.manufacturePojo(MercanciaEntity.class);
+    
+        nuevaMercancia.setFechaRecepcion(LocalDate.MIN);
+        assertThrows(IllegalOperationException.class, () -> {
+            mercanciaService.createMercancia(nuevaMercancia);
+        });
     }
 
     @Test
@@ -99,11 +114,12 @@ public class MercanciaServiceTest {
     @Test
     void testGetMercancia() throws Exception {
         MercanciaEntity mercancia = mercanciaList.get(0);
-        MercanciaEntity mercanciaEncontrado = mercanciaService.getMercancia(mercancia.getId());
-        assertNotNull(mercanciaEncontrado);
-        assertEquals(mercancia.getId(), mercanciaEncontrado.getId());
-        assertEquals(mercancia.getNombre(), mercanciaEncontrado.getNombre());
-        assertEquals(mercancia.getTipo(), mercanciaEncontrado.getTipo());
+        MercanciaEntity mercanciaEncontrada = mercanciaService.getMercancia(mercancia.getId());
+        assertNotNull(mercanciaEncontrada);
+        assertEquals(mercancia.getId(), mercanciaEncontrada.getId());
+        assertEquals(mercancia.getCodigoBarras(), mercanciaEncontrada.getCodigoBarras());
+        assertEquals(mercancia.getNombre(), mercanciaEncontrada.getNombre());
+        assertEquals(mercancia.getFechaRecepcion(), mercanciaEncontrada.getFechaRecepcion());
 
     }
 

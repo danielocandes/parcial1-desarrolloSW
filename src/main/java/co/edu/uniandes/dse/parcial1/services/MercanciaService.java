@@ -30,6 +30,7 @@ public class MercanciaService {
     public MercanciaEntity createMercancia(MercanciaEntity mercancia) throws IllegalOperationException {
         log.info("Inicia proceso de creación del item de mercancia");
         Integer codigoUsado = mercancia.getCodigoBarras();
+        
         Duration d = Duration.between(LocalDate.now(), mercancia.getFechaRecepcion());
         if (d.isNegative()){
             throw new IllegalOperationException("La fecha de recepcion del item no puede ser antes de la fecha actual");
